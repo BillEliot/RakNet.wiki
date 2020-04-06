@@ -10,7 +10,7 @@
 
 ### DNS式(DNS entry)
 
-适用于客户端/服务器中可控的服务器，你可以拥有一个指向服务器的DNS节点。客户端可以连接DNS节点而不是固定的IP地址。如果服务器的IP地址可能变动的话，这将很有用。这项服务可以通过[dyndns](http://www..com/)免费获得。RakNet也提供了一个类来更新DynDNS，这个类实现在Source/DynDNS.h 和 Source/DynDNS.cpp。这通常用在当拥有可控服务器的客户端/服务器模式的游戏中。
+适用于客户端/服务器模式中的独立服务器，你可以拥有一个指向服务器的DNS节点。客户端可以连接DNS节点而不是固定的IP地址。如果服务器的IP地址可能变动的话，这将很有用。这项服务可以通过[dyndns](http://www..com/)免费获得。RakNet也提供了一个类来更新DynDNS，这个类实现在Source/DynDNS.h 和 Source/DynDNS.cpp。这通常用在当拥有可控服务器的客户端/服务器模式的游戏中。
 
 ### 局域网广播(LAN Broadcast)
 
