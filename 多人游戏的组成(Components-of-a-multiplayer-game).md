@@ -141,3 +141,17 @@ RakNet提供[CrashReporter](http://www.jenkinssoftware.com/raknet/manual/crashre
 
 ### 持久化用户数据
 
+需保存数据的多会话游戏需要一个创建用户账户的系统。用户账户可保存诸如游戏统计数据、昵称和头像的数据。用户也可以有好友，战队和进行其他的社交活动。为了编写这样一个系统，一个基于持久服务器的保存这些数据的后端数据库是必要的。用户不应该发送任意查询语句到数据库，因此服务器需要编程构造基于用户输入的查询语句。
+RakNet提供一个名为[LobbyServer and LobbyClient](http://www.jenkinssoftware.com/raknet/manual/lobby.html)的系统为PC提供这项功能。Steam、PS3和XBOX已经在其后端保存了这些数据。对于此，RakNet使用相同的[LobbyClient](http://www.jenkinssoftware.com/raknet/manual/lobby.html)接口以对所有系统提供统一接口。
+
+## 安全
+
+流行的竞技游戏将吸引作弊者，作弊者将会通过以下几点攻击游戏：
+1. 修改EXE以发送未授权的数据包(发送击杀消息)
+2. 修改EXE以查看额外数据(透视)
+3. 修改将要发送的数据包
+4. 重复发送数据包来模拟登录或其他游戏事件(挂机)
+5. 引发延迟以获得竞技优势
+
+游戏应尽可能验证所有输入是否合法，即使没有作弊者，这也是很有必要的，因为延迟也可能造成非法数据包。
+RakNet提供[secure connection](http://www.jenkinssoftware.com/raknet/manual/secureconnections.html)自动抵御来自#3和#4的攻击。用于保护EXE免受PC修改的解决方案早已存在。防止基于延迟的作弊只需编写恰当的设计决策，例如不信任client/peer的输入。
