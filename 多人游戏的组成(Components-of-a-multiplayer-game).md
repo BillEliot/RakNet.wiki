@@ -117,31 +117,31 @@ Raknet提供插件使P2P编程更简单：NATPunchthrough、ReadyEvent、Connect
 
 ### 基于文件差异的补丁(Per-file difference based patching)
 
-给用户打补丁的一个最高级但是耗时的方式是对比用户文件和当前版本文件的差异，这种方式下可以发送最小增量包并应用于文件。如果打补丁失败(例如一个未知版本的文件)，那么整个文件将会被传输。应用该方案需要维护一个补丁数据库，因为运行时生成补丁非常耗时。
+给用户打补丁的一个最高级但是耗时的方式是对比用户文件和当前版本文件的差异，这种方式下可以发送最小增量包并应用于文件。如果打补丁失败(例如一个未知版本的文件)，那么整个文件将会被传输。应用该方案需要维护一个补丁数据库，因为运行时生成补丁非常耗时。  
 RakNet提供[AutopatcherServer and AutopatcherClient](http://www.jenkinssoftware.com/raknet/manual/autopatcher.html)插件作为基于差异的补丁系统
 
 ### 文件补丁(Per-file patching)
 
-打补丁的一种简单方式是找到客户端改动或丢失文件的列表并发送这些文件。该方式的一个优势是可以用于部署于终端用户的服务器。例如，连接服务器的一个客户端缺少服务器拥有的某个地图或皮肤，这些文件会在游戏开始前下载到该客户端上。
+打补丁的一种简单方式是找到客户端改动或丢失文件的列表并发送这些文件。该方式的一个优势是可以用于部署于终端用户的服务器。例如，连接服务器的一个客户端缺少服务器拥有的某个地图或皮肤，这些文件会在游戏开始前下载到该客户端上。  
 RakNet提供[FileListTransfer](http://www.jenkinssoftware.com/raknet/manual/filelisttransfer.html)插件传输文件列表和[DirectoryDeltaTransfer](http://www.jenkinssoftware.com/raknet/manual/directorydeltatransfer.html)插件传输改动或丢失的文件。
 
 ## 调试(Debugging)
 
 ### 日志(Logging)
 
-多人游戏难于调试，因为一个bug可以分布于两个系统。例如，系统A执行了一个动作，但是系统B没有看到或看到的动作不一致。bug还可能由延迟造成，这仅在某些负载下显示。性能和其他问题可能将伴随游戏玩家数量更多时出现。输出日志可以帮助解决这些问题，由于各系统时间不同，因此这些日志很难互相关联。
+多人游戏难于调试，因为一个bug可以分布于两个系统。例如，系统A执行了一个动作，但是系统B没有看到或看到的动作不一致。bug还可能由延迟造成，这仅在某些负载下显示。性能和其他问题可能将伴随游戏玩家数量更多时出现。输出日志可以帮助解决这些问题，由于各系统时间不同，因此这些日志很难互相关联。  
 RakNet提供两个日志输出方案。第一个是[sqlite3loggerplugin](http://www.jenkinssoftware.com/raknet/manual/sqlite3loggerplugin.html)，其基于主机上的SQLite3数据库。所有日志都传输到同一服务器并被自动关联。日志可以在支持SQLite的查看器上查看，RakNet也提供一个名为[echochamber](http://www.jenkinssoftware.com/echochamber/manual/)的免费且开源的查看器。独立的游戏和连接消息日志可使用[packetlogger](http://www.jenkinssoftware.com/raknet/manual/packetlogger.html)插件在每一系统上输出。
 
 ### 小存储器转储文件(Minidump)
 
-因为崩溃很难复现，Windows应用可以产生[minidump](http://msdn.microsoft.com/en-us/library/ms680369%28v=vs.85%29.aspx)文件。如果知道造成崩溃的代码版本，就可以像当时连接调试器一样调试崩溃。
+因为崩溃很难复现，Windows应用可以产生[minidump](http://msdn.microsoft.com/en-us/library/ms680369%28v=vs.85%29.aspx)文件。如果知道造成崩溃的代码版本，就可以像当时连接调试器一样调试崩溃。  
 RakNet提供[CrashReporter](http://www.jenkinssoftware.com/raknet/manual/crashreporter.html)系统使该方式变得更简单。它还提供诸如给无人值守服务器的开发者发送邮件的额外功能。
 
 ## 数据持久化
 
 ### 持久化用户数据
 
-需保存数据的多会话游戏需要一个创建用户账户的系统。用户账户可保存诸如游戏统计数据、昵称和头像的数据。用户也可以有好友，战队和进行其他的社交活动。为了编写这样一个系统，一个基于持久服务器的保存这些数据的后端数据库是必要的。用户不应该发送任意查询语句到数据库，因此服务器需要编程构造基于用户输入的查询语句。
+需保存数据的多会话游戏需要一个创建用户账户的系统。用户账户可保存诸如游戏统计数据、昵称和头像的数据。用户也可以有好友，战队和进行其他的社交活动。为了编写这样一个系统，一个基于持久服务器的保存这些数据的后端数据库是必要的。用户不应该发送任意查询语句到数据库，因此服务器需要编程构造基于用户输入的查询语句。  
 RakNet提供一个名为[LobbyServer and LobbyClient](http://www.jenkinssoftware.com/raknet/manual/lobby.html)的系统为PC提供这项功能。Steam、PS3和XBOX已经在其后端保存了这些数据。对于此，RakNet使用相同的[LobbyClient](http://www.jenkinssoftware.com/raknet/manual/lobby.html)接口以对所有系统提供统一接口。
 
 ## 安全
@@ -153,5 +153,5 @@ RakNet提供一个名为[LobbyServer and LobbyClient](http://www.jenkinssoftware
 4. 重复发送数据包来模拟登录或其他游戏事件(挂机)
 5. 引发延迟以获得竞技优势
 
-游戏应尽可能验证所有输入是否合法，即使没有作弊者，这也是很有必要的，因为延迟也可能造成非法数据包。
+游戏应尽可能验证所有输入是否合法，即使没有作弊者，这也是很有必要的，因为延迟也可能造成非法数据包。  
 RakNet提供[secure connection](http://www.jenkinssoftware.com/raknet/manual/secureconnections.html)自动抵御来自#3和#4的攻击。用于保护EXE免受PC修改的解决方案早已存在。防止基于延迟的作弊只需编写恰当的设计决策，例如不信任client/peer的输入。
