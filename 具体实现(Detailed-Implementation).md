@@ -69,3 +69,39 @@ Startup()设定10个允许连接。一个允许连接可以是入连接，也可
 
 ## 读包(Reading Packets)
 
+```c++
+RakNet::Packet *packet = peer->Receive();
+```
+就是如此简单。如果packet为0，即无数据可读，你可以继续执行游戏，否则要获取数据时，通常需要在一个循环体中调用该语句，例如
+```c++
+RakNet::Packet *packet;
+for (packet=peer->Receive(); packet; peer->DeallocatePacket(packet), packet=peer->Receive()) {
+}
+```
+你可以获取两种类型的数据：
+* 来自引擎的消息
+* 来自其他RakNet实例的消息(同一计算机或其他计算机)
+两者用同一方法处理。
+
+让我们来看一下Packet的结构：
+```c++
+namespace RakNet
+{
+struct Packet
+{
+/// The system that send this packet.
+SystemAddress systemAddress;
+/// A unique identifier for the system that sent this packet, regardless of IP address (internal / external / remote system)
+/// Only valid once a connection has been established (ID_CONNECTION_REQUEST_ACCEPTED, or ID_NEW_INCOMING_CONNECTION)
+/// Until that time, will be UNASSIGNED_RAKNET_GUID
+RakNetGUID guid;
+/// The length of the data in bytes
+unsigned int length;
+/// The length of the data in bits
+BitSize_t bitSize;
+/// The data from the sender
+unsigned char* data;
+}
+} // Namespace
+```
+systemAddress明确包的来源，每一个连接的系统拥有一个独一无二的自动分配的SystemAddress。注意在连接的整个生命周期中，SystemAddress为常量。
