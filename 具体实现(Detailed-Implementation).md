@@ -87,21 +87,21 @@ for (packet=peer->Receive(); packet; peer->DeallocatePacket(packet), packet=peer
 ```c++
 namespace RakNet
 {
-struct Packet
-{
-/// The system that send this packet.
-SystemAddress systemAddress;
-/// A unique identifier for the system that sent this packet, regardless of IP address (internal / external / remote system)
-/// Only valid once a connection has been established (ID_CONNECTION_REQUEST_ACCEPTED, or ID_NEW_INCOMING_CONNECTION)
-/// Until that time, will be UNASSIGNED_RAKNET_GUID
-RakNetGUID guid;
-/// The length of the data in bytes
-unsigned int length;
-/// The length of the data in bits
-BitSize_t bitSize;
-/// The data from the sender
-unsigned char* data;
-}
+    struct Packet
+    {
+        /// The system that send this packet.
+        SystemAddress systemAddress;
+        /// A unique identifier for the system that sent this packet, regardless of IP address (internal / external / remote system)
+        /// Only valid once a connection has been established (ID_CONNECTION_REQUEST_ACCEPTED, or                                 ID_NEW_INCOMING_CONNECTION)
+        /// Until that time, will be UNASSIGNED_RAKNET_GUID
+        RakNetGUID guid;
+        /// The length of the data in bytes
+        unsigned int length;
+        /// The length of the data in bits
+        BitSize_t bitSize;
+        /// The data from the sender
+        unsigned char* data;
+    }
 } // Namespace
 ```
 `systemAddress`明确包的来源，每一个连接的系统拥有一个独一无二的自动分配的SystemAddress。注意在连接的整个生命周期中，SystemAddress为常量。某些本机网络消息使用SystemAddress成员，例如`ID_REMOTE_DISCONNECTION_NOTIFICATION`表明另一个客户端与本客户端断开连接，systemAddress用来明确客户端。`UNASSIGNED_SYSTEM_ADDRESS`是“未知”的保留值。你不应该使用systemAddress作为一台远程计算机的唯一标志符，这是因为同一计算机对不同连接有不同的systemAddress。使用`RakNetGUID`作为RakPeerInterface具体实例的唯一标志符。  
@@ -163,6 +163,7 @@ Shutdown()会停止网络线程，如果指定一个大于0的参数给Shutdown(
 只需把引擎创建的实例传递给DestroyRakPeerInterface即可，你可能想通过该mid-program释放内存，但这是不需要的。  
 ```c++
 RakNet::RakPeerInterface::DestroyInstance(rakPeer);
+```
 
 ## 参阅(See Also)
 
@@ -171,4 +172,3 @@ RakNet::RakPeerInterface::DestroyInstance(rakPeer);
 [System Overview](http://www.jenkinssoftware.com/raknet/manual/systemoverview.html)
 [Tutorial](http://www.jenkinssoftware.com/raknet/manual/tutorial.html)
 [Compiler Setup](http://www.jenkinssoftware.com/raknet/manual/compilersetup.html)
-```
