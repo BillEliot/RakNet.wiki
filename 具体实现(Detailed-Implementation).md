@@ -110,10 +110,10 @@ namespace RakNet
 ```c++
 unsigned char GetPacketIdentifier(Packet *p)
 {
-if ((unsigned char)p->data[0] == ID_TIMESTAMP)
-return (unsigned char) p->data[sizeof(MessageID) + sizeof(RakNet::Time)];
-else
-return (unsigned char) p->data[0];
+    if ((unsigned char)p->data[0] == ID_TIMESTAMP)
+        return (unsigned char) p->data[sizeof(MessageID) + sizeof(RakNet::Time)];
+    else
+        return (unsigned char) p->data[0];
 }
 ```
 返回的unsigned char与一个定义在MessageIdentifiers.h中的枚举相关。  
@@ -167,8 +167,8 @@ RakNet::RakPeerInterface::DestroyInstance(rakPeer);
 
 ## 参阅(See Also)
 
-[Index](http://www.jenkinssoftware.com/raknet/manual/index.html)
-[Introduction](http://www.jenkinssoftware.com/raknet/manual/introduction.html)
-[System Overview](http://www.jenkinssoftware.com/raknet/manual/systemoverview.html)
-[Tutorial](http://www.jenkinssoftware.com/raknet/manual/tutorial.html)
-[Compiler Setup](http://www.jenkinssoftware.com/raknet/manual/compilersetup.html)
+* [Index](http://www.jenkinssoftware.com/raknet/manual/index.html)
+* [Introduction](http://www.jenkinssoftware.com/raknet/manual/introduction.html)
+* [System Overview](http://www.jenkinssoftware.com/raknet/manual/systemoverview.html)
+* [Tutorial](http://www.jenkinssoftware.com/raknet/manual/tutorial.html)
+* [Compiler Setup](http://www.jenkinssoftware.com/raknet/manual/compilersetup.html)
