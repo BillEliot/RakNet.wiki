@@ -147,4 +147,28 @@ peer->Send((char*)message, strlen(message)+1, HIGH_PRIORITY, RELIABLE, 0, UNASSI
 + RELIABLE_ORDERED - 1, 2, 3, 4, 5, 6
 + RELIABLE_SEQUENCED - 5, 6 (1,2,3,4 arrived later than 5)
 * 第五个参数(例子中为0)是使用的顺序流(ordering stream)，它用于对与同一流上的其他包相关的包进行相对排序，现在它并不重要，但是你可以查看[Sending Packets](http://www.jenkinssoftware.com/raknet/manual/sendingpackets.html)获得更多信息。  
-* 第六个参数(例子中为UNASSIGNED_RAKNET_GUID)是要发送的远端系统。UNASSIGNED_RAKNET_GUID是保留值，其意义为“未指定”。这个参数的意义为：
+* 第六个参数(例子中为UNASSIGNED_RAKNET_GUID)是要发送的远端系统，UNASSIGNED_RAKNET_GUID是保留值，其意义为“未指定”。这个参数的意义为：你想发送给谁或不想发送给谁，取决于最后一个参数的广播值。  
+* 第七个参数(例子中为true)是是否广播到所有连接的系统。这个参数和第六个参数协同作用，如果broadcast为true，第六个参数则表示不需要发送的目标；如果为false，则第六个参数则表示需要发送的目标。如果我们想广播给任何人，那么第六个参数指定UNASSIGNED_RAKNET_GUID即可。这只会在转发数据包时发挥作用，因为获取的数据包中的Packet::systemAddress会明确发送人，除了发送人，我们可以转发数据包给任何一个人，因为我们通常不想把相同的信息返回给刚刚发送给我们的人，这样才有意义。
+
+## 结束(Shutting Down)
+
+结束很简单且几乎是即时的，只需在端对象(peer object)调用`Shutdown()`，然后销毁(destroy)它。  
+```c++
+somePeer->Shutdown(300);
+```
+Shutdown()会停止网络线程，如果指定一个大于0的参数给Shutdown()，Shutdown()将会阻塞这段时间并通知所有连接的系统(如果有的话)断开连接，远端系统将在10s内检测到连接丢失并返回ID_CONNECTION_LOST。  
+
+## 清理(Cleaning Up)
+
+只需把引擎创建的实例传递给DestroyRakPeerInterface即可，你可能想通过该mid-program释放内存，但这是不需要的。  
+```c++
+RakNet::RakPeerInterface::DestroyInstance(rakPeer);
+
+## 参阅(See Also)
+
+[Index](http://www.jenkinssoftware.com/raknet/manual/index.html)
+[Introduction](http://www.jenkinssoftware.com/raknet/manual/introduction.html)
+[System Overview](http://www.jenkinssoftware.com/raknet/manual/systemoverview.html)
+[Tutorial](http://www.jenkinssoftware.com/raknet/manual/tutorial.html)
+[Compiler Setup](http://www.jenkinssoftware.com/raknet/manual/compilersetup.html)
+```
