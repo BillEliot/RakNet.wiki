@@ -11,3 +11,59 @@
 
 > #1：直接IP式
 
+从代码角度讲，最简单的方法是就是硬编码一个IP地址或域名，或者给用户提供一个GUI，让他们输入想要连接的IP地址，大多数的样例使用这种方法，早在网络游戏首次面世时，这是唯一可用的选择。  
+
+**优势：**  
+* 可用于没有GUI需求的程序员和美术
+* 如果IP和域名是固定的，例如独立服务器，这就是正确的方案
+
+**劣势：**  
+* 不灵活的
+* 用户将只能与已经了解的玩家游玩
+
+**注意：使用 127.0.0.1 或 localhost 来连接同一计算机上的另一个RakPeer实例或者应用程序**  
+
+> #2: 局域网广播
+
+RakNet提供广播包来寻找局域网中其他系统的功能，其使用可选数据发送和接收以标识应用程序。LANServerDiscovery样例演示了这项技术。  
+在RakPeerInterface.h中，Ping()可以这样做，像这样：  
+```c++
+rakPeer->Ping("255.255.255.255", REMOTE_GAME_PORT, onlyReplyOnAcceptingConnections);
+```
+`REMOTE_GAME_PORT`应是其他系统上你关注的应用正在使用的端口号。`onlyReplyOnAcceptingConnections`是一个布尔值，其表示其他系统是否应该答复，即时他们没有可用连接供你连接。  
+开放系统应该答复ID_UNCONNECTED_PONG，例如：  
+```c++
+if (p->data[0]==ID_UNCONNECTED_PONG)
+{
+    RakNet::TimeMS time;
+    RakNet::BitStream bsIn(packet->data,packet->length,false);
+    bsIn.IgnoreBytes(1);
+    bsIn.Read(time);
+    printf("Got ping from %s with time %i\n", p->systemAddress.ToString(), RakNet::GetTime() - time);
+}
+```
+想要发送自定义用户数据，调用`RakPeer::SetOfflinePingResponse(customUserData, lengthInBytes);`，RakNet将会复制传递给它的数据并将其附加(append)到ID_UNCONNECTED_PONG返回。  
+**注意：RakPeer.cpp中硬编码定义了MAX_OFFLINE_DATA_LENGTH，其限制自定义用户数据的长度。如果你的数据长度大于这个定义值，你可以改变这个值并重新编译。**  
+
+**优势：**  
+* 程序启动时，你可以自动加入游戏，不需要GUI或者用户交互
+* 在局域网中寻找游戏的最佳方法
+
+**劣势：**  
+* 不能用于internet
+* 不如[lightweight database plugin](http://www.jenkinssoftware.com/raknet/manual/lightweightdatabase.html)灵活
+
+> #3: 使用 云服务器/云客户端(CloudServer/CloudClient) 插件
+
+[CloudServer/CloudClient](http://www.jenkinssoftware.com/raknet/manual/cloudcomputing.html)插件不需额外修改就可作为一个目录服务器  
+
+**优势：**  
+* 可定制
+* 当内存从另一个系统更新时，您可以订阅更新通知(You can subscribe to update notifications when memory has been updated from another system)
+
+**劣势：**  
+* 只能扩展到几百个用户
+* 你必须有一台自己的服务器
+
+#4：使用 大厅服务器(Lobby server) 或 RoomsPlugin
+
