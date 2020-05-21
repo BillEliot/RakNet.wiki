@@ -7,7 +7,7 @@
 2. 局域网广播(LAN Broadcast)
 3. 使用 云服务器/云客户端(CloudServer/CloudClient) 插件
 4. 使用 大厅服务器(Lobby server) 或 RoomsPlugin
-5. 使用MasterServer2
+5. 使用MasterServer2(译者按：年代久远，可能已失效。)
 
 > #1：直接IP式
 
@@ -53,7 +53,7 @@ if (p->data[0]==ID_UNCONNECTED_PONG)
 * 不能用于internet
 * 不如[lightweight database plugin](http://www.jenkinssoftware.com/raknet/manual/lightweightdatabase.html)灵活
 
-> #3: 使用 云服务器/云客户端(CloudServer/CloudClient) 插件
+> #3: 云服务器/云客户端(CloudServer/CloudClient) 插件
 
 [CloudServer/CloudClient](http://www.jenkinssoftware.com/raknet/manual/cloudcomputing.html)插件不需额外修改就可作为一个目录服务器  
 
@@ -65,5 +65,29 @@ if (p->data[0]==ID_UNCONNECTED_PONG)
 * 只能扩展到几百个用户
 * 你必须有一台自己的服务器
 
-> #4：使用 大厅服务器(Lobby server) 或 RoomsPlugin
+> #4：大厅服务器(Lobby server) 或 RoomsPlugin
 
+如果你正在使用的服务不提供lobby，在PC上，我们提供具有相似功能的数据库代码。lobby服务器为用户提供数据库驱动的服务来互动和开始游戏，它提供例如好友、匹配、邮件、排名、即时消息、房间等特性。  
+查看示例 Lobby2Server_PGSQL 和 Lobby2Client 来了解如何使用这些特性。  
+
+**优势：**  
+* 玩家加入游戏的最灵活方案
+* 允许玩家开始游戏前进行互动
+* 建立社区
+* 支持多标题(Supports multiple titles)
+
+**劣势：**  
+* 需要一个独立的专用服务器运行该插件，且该服务器必须支持数据库
+* 相较于一个简单的游戏列表，该插件的特性庞大和复杂，在时间和代码上花费较多
+
+> #5: MasterServer2
+
+我们为客户维护着一台master server。(译者按：年代久远，可能已不再维护。)  
+
+**优势：**  
+* 简单
+* 易用
+* 无需自建服务器
+
+**劣势：**  
+* 需要特殊授权才可使用该服务器资源
