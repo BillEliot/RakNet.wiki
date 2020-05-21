@@ -91,3 +91,16 @@ if (p->data[0]==ID_UNCONNECTED_PONG)
 
 **劣势：**  
 * 需要特殊授权才可使用该服务器资源
+
+### 初次连接尝试
+
+一旦你知道了要连接的远程系统的IP地址，使用RakPeerInterface::Connect()开始异步连接尝试，连接参数是：  
+```c++
+ConnectionAttemptResult Connect( const char* host, unsigned short remotePort, const char *passwordData, int passwordDataLength, PublicKey *publicKey=0, unsigned connectionSocketIndex=0, unsigned sendConnectionAttemptCount=6, unsigned timeBetweenSendConnectionAttemptsMS=1000, RakNet::TimeMS timeoutTime=0 )
+```
+* host是IP地址或域名
+* remotePort是远程系统正在监听的端口，也就是传递到Startup()函数的端口号
+* passwordData是伴随连接请求发送的可选二进制数据，如果这个数据和传递到RakPeerInterface::SetPassword()的数据不匹配，远程系统将返回ID_INVALID_PASSWORD
+* passwordDataLength是passwordData的字节长度
+* publicKey是远程系统上传递给InitializeSecurity()的public key参数，如果你不使用安全措施，传递0即可
+* connectionSocketIndex
