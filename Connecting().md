@@ -103,4 +103,40 @@ ConnectionAttemptResult Connect( const char* host, unsigned short remotePort, co
 * passwordData是伴随连接请求发送的可选二进制数据，如果这个数据和传递到RakPeerInterface::SetPassword()的数据不匹配，远程系统将返回ID_INVALID_PASSWORD
 * passwordDataLength是passwordData的字节长度
 * publicKey是远程系统上传递给InitializeSecurity()的public key参数，如果你不使用安全措施，传递0即可
-* connectionSocketIndex
+* connectionSocketIndex是传递给RakPeer::Startup()的socketDescriptors参数的套接字描述符数组的索引，其用于确定连接要用的套接字
+* sendConnectionAttemptCount是不能连接放弃之前要发送的数据包量。这也用于三种不同MTU大小的MTU检测，因此该参数默认值为12意为以每个MTU大小发送4次，其应该足够容忍任何合理丢包。较低的值意味着ID_CONNECTION_FAILED将更快地返回给您
+* timeBetweenSendConnectionAttemptsMS是尝试下一次连接之前需等待的时间(毫秒)，一个不错的值是预期ping时间的4倍
+* timeoutTime是需等待的时间(毫秒)，对于该连接，是消息不能被送达，放弃远程系统之前需等待的时间
+
+Connect()尝试成功会返回CONNECTION_ATTEMPT_STARTED，失败会返回其他。  
+**注意：Connect()返回true并不意味着已经连接，成功会收到ID_CONNECTION_REQUEST_ACCEPTED消息，失败会收到错误消息之一。**  
+
+### Packet::data结构体的第一个字节为返回的连接消息
+
+* 连接关闭：ID_DISCONNECTION_NOTIFICATION, ID_CONNECTION_LOST
+* 新连接：ID_NEW_INCOMING_CONNECTION, ID_CONNECTION_REQUEST_ACCEPTED
+* 连接尝试失败：ID_CONNECTION_ATTEMPT_FAILED, ID_REMOTE_SYSTEM_REQUIRES_PUBLIC_KEY, ID_OUR_SYSTEM_REQUIRES_SECURITY, ID_PUBLIC_KEY_MISMATCH, ID_ALREADY_CONNECTED, ID_NO_FREE_INCOMING_CONNECTIONS, ID_CONNECTION_BANNED, ID_INVALID_PASSWORD, ID_INCOMPATIBLE_PROTOCOL_VERSION, ID_IP_RECENTLY_CONNECTED
+
+### 分析ID_CONNECTION_ATTEMPT_FAILED
+
+ID_CONNECTION_ATTEMPT_FAILED是一个泛泛的消息，其意为没有和远端系统建立通信，可能的原因包括：  
+* IP地址是错误的
+* 远端系统未运行RakNet，或RakPeerInterface::Startup()未调用
+* 远端系统已经运行RakNet，但未调用RakPeerInterface::SetMaximumIncomingConnections()
+* 本机或远端系统的防火墙阻断了已选择端口的UDP包
+* 远端系统的路由器阻断了已选择端口的接入UDP包，查看[NAT Punchthrough](http://www.jenkinssoftware.com/raknet/manual/natpunchthrough.html)插件解决该问题
+* Windows Vista系统上，网络驱动安全服务包(network driver security service pack)有时会中断UDP，不只是RakNet，甚至是DirectPlay。该服务包应该回滚且不被安装。
+* [Secure connections](http://www.jenkinssoftware.com/raknet/manual/secureconnections.html)已启用，并且你的系统未通过安全检查
+* 你的IP地址被RakPeerInterface::AddToBanList()BAN掉了，注意例如[connection filter](http://www.jenkinssoftware.com/raknet/manual/connectionFilter.html)的插件有可以自动BAN掉IP地址的选项
+
+假设你已成功连接，是时候到下一章了：[Creating Packets](http://www.jenkinssoftware.com/raknet/manual/creatingpackets.html)
+
+## 参阅(See Also)
+
+* [Index](http://www.jenkinssoftware.com/raknet/manual/index.html)
+* [Connection Filter](http://www.jenkinssoftware.com/raknet/manual/connectionFilter.html)
+* [Creating Packets](http://www.jenkinssoftware.com/raknet/manual/creatingpackets.html)
+* [Lightweight Database plugin](http://www.jenkinssoftware.com/raknet/manual/lightweightdatabase.html)
+* [NAT Punchthrough plugin](http://www.jenkinssoftware.com/raknet/manual/natpunchthrough.html)
+* [Secure connections](http://www.jenkinssoftware.com/raknet/manual/secureconnections.html)
+* [FAQ](http://www.jenkinssoftware.com/raknet/manual/faq.html)
