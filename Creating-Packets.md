@@ -20,7 +20,7 @@
 
 我们将会介绍创建包的两种方式。  
 
-## 使用结构体创建包
+## 使用结构体创建包(Creating Packets with structs)
 
 正如之前提到的，RakNet协议规定了如何标识包的类型，数据的首字节为单字节枚举类型(enum)，其明确了数据类型，随后是需传输的数据。包含时标(time stamp)的包，首字节为ID_TIMESTAMP，随后的四个字节为实际时标值，之后才是包的标识符，最后为实际需传输的数据。  
 
@@ -78,4 +78,151 @@ ID_SET_TIMED_MINE = ID_USER_PACKET_ENUM,
 };
 ```
 
-**注意**  
+**注意不能在结构体中直接或间接使用指针**  
+一个相当普遍的错误是在结构体中使用单纯指针或指向类的指针并认为该指针指向的数据会通过网络传输，然而并非是这样————传输的只是这个指针的地址。  
+
+> 嵌套结构
+
+对于嵌套结构也没问题，只需注意首字节永远决定该包的类型。  
+```c++
+#pragma pack(push, 1)
+struct A
+{
+unsigned char typeId; // ID_A
+};
+struct B
+{
+unsigned char typeId; // ID_A
+};
+struct C // Struct C is of type ID_A
+{
+A a;
+B b;
+}
+struct D // Struct D is of type ID_B
+{
+B b;
+A a;
+}
+#pragma pack(pop)
+```
+
+## 使用Bitstreams创建包(Creating Packets with Bitstreams)
+
+> 使用bitstreams以更少消耗写入数据
+
+以前面的矿物例子为例，这次使用bitstream，所有数据与之前一样。  
+```c++
+MessageID useTimeStamp; // Assign this to ID_TIMESTAMP
+RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime()
+MessageID typeId; // This will be assigned to a type I've added after ID_USER_PACKET_ENUM, lets say ID_SET_TIMED_MINE
+useTimeStamp = ID_TIMESTAMP;
+timeStamp = RakNet::GetTime();
+typeId=ID_SET_TIMED_MINE;
+Bitstream myBitStream;
+myBitStream.Write(useTimeStamp);
+myBitStream.Write(timeStamp);
+myBitStream.Write(typeId);
+// Assume we have a Mine* mine object
+myBitStream.Write(mine->GetPosition().x);
+myBitStream.Write(mine->GetPosition().y);
+myBitStream.Write(mine->GetPosition().z);
+myBitStream.Write(mine->GetNetworkID()); // In the struct this is NetworkID networkId
+myBitStream.Write(mine->GetOwner()); // In the struct this is SystemAddress systemAddress
+```
+
+如果我们将myBitStream传递给RakPeerInterface::Send，其在内部与类型转换后的结构体完全一致。现在来尝试改进一下，假定因为某些原因，具有时限性的矿物在(0,0,0)。  
+```c++
+unsigned char useTimeStamp; // Assign this to ID_TIMESTAMP
+RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime()
+unsigned char typeId; // This will be assigned to a type I've added after ID_USER_PACKET_ENUM, lets say ID_SET_TIMED_MINE
+useTimeStamp = ID_TIMESTAMP;
+timeStamp = RakNet::GetTime();
+typeId=ID_SET_TIMED_MINE;
+Bitstream myBitStream;
+myBitStream.Write(useTimeStamp);
+myBitStream.Write(timeStamp);
+myBitStream.Write(typeId);
+// Assume we have a Mine* mine object
+// If the mine is at 0,0,0, use 1 bit to represent this
+if (mine->GetPosition().x==0.0f && mine->GetPosition().y==0.0f && mine->GetPosition().z==0.0f)
+{
+myBitStream.Write(true);
+}
+else
+{
+myBitStream.Write(false);
+myBitStream.Write(mine->GetPosition().x);
+myBitStream.Write(mine->GetPosition().y);
+myBitStream.Write(mine->GetPosition().z);
+}
+myBitStream.Write(mine->GetNetworkID()); // In the struct this is NetworkID networkId
+myBitStream.Write(mine->GetOwner()); // In the struct this is SystemAddress systemAddress
+```
+
+这无形中节省了发送三个浮点数的消耗，现在只需1bit。  
+
+> 普遍错误
+
+当向bitstream写入首字节时，一定要将其转换为(MessageID) 或 (unsigned char)。如果只是直接写入枚举，就要写一个全整形(4 bytes)。  
+
+*正确：*  
+```c++
+bitStream->Write((MessageID)ID_SET_TIMED_MINE);
+```
+*错误：*  
+```c++
+bitStream->Write(ID_SET_TIMED_MINE);
+```
+
+错误写法下，RakNet会认为首字节为0(ID_INTERNAL_PING，内部保留值)，你将永远不会获取到它。  
+
+> 写字符串
+
+使用数组写字符串可能会溢出BitStream，一种可行方式是写长度(length)，之后的数据如下：  
+```c++
+void WriteStringToBitStream(char *myString, BitStream *output)
+{
+output->Write((unsigned short) strlen(myString));
+output->Write(myString, strlen(myString);
+}
+```
+
+解包也是类似的。然而，这种方式不是很有效。RakNet提供内建的字符串压缩功能，为stringCompressor，它是一个全局实例，使用它，WriteStringToBitStream就变成了：  
+```c++
+void WriteStringToBitStream(char *myString, BitStream *output)
+{
+stringCompressor->EncodeString(myString, 256, output);
+}
+```
+
+其不仅编码字符串(因此不易被包嗅探器(packet sniffers)读取)，而且还压缩字符串。解码字符串将使用：  
+```c++
+void WriteBitStreamToString(char *myString, BitStream *input)
+{
+stringCompressor->DecodeString(myString, 256, input);
+}
+```
+
+256是写和读字节的最大值，在EncodeString()中，如果字符串小于256，将会写入全部字符串；如果大于256，将会被截断，以便解码为具有256个字符的数组，包含null结束符。  
+
+RakNet也有一个字符串类，RakNet::RakString，见RakString.h。  
+```c++
+RakNet::RakString rakString("The value is %i", myInt);
+bitStream->write(rakString);
+```
+
+RakString的速度大约为std::string的3倍。  
+使用RakWString以支持Unicode。  
+
+> 程序员笔记
+
+1. 你还可以将结构体直接写入Bitstream，只需将其转换为(char*)。其将使用memcpy复制该结构体。对于结构体，其不会解析指针，因此不应该将指针写入bitstream。  
+2. 如果经常使用某个字符串，可以使用StringTable类，其原理与StringCompressor一样，但是可以发送两个字节代替一个已知字符串。  
+
+## 参阅
+
+* [Index](http://www.jenkinssoftware.com/raknet/manual/index.html)
+* [Sending Packets](http://www.jenkinssoftware.com/raknet/manual/sendingpackets.html)
+* [Receiving Packets](http://www.jenkinssoftware.com/raknet/manual/receivingpackets.html)
+* [Timestamping](http://www.jenkinssoftware.com/raknet/manual/timestamping.html)
