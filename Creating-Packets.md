@@ -7,12 +7,75 @@
 例如，设置游戏世界中的一个有时限性的矿物，我们需要以下数据：  
 * 矿物的坐标。其为3个浮点数：x, y, z, 你也可以使用自己的vector类型来代替浮点数。
 * 一些所有系统都兼容的引用到该矿物的方法。[NetworkIDObject](http://www.jenkinssoftware.com/raknet/manual/networkidobject.html)类非常适合于此，假定Mine类继承自NetworkIDObject，之后我们需要存储的就只是矿物的NetworkID(获取更多信息，参考[Receiving Packets](http://www.jenkinssoftware.com/raknet/manual/receivingpackets.html)，[Sending Packets](http://www.jenkinssoftware.com/raknet/manual/sendingpackets.html))。
-* 谁拥有该矿物。如果有人拾取了该矿物，我们就知道该把矿物归属于谁。内建的玩家引用——SystemAddress，适合于此，你可以使用GetExternalID()来获取SystemAddress。
+* 谁拥有该矿物。如果有人拾取了该矿物，我们就知道该把矿物归属于谁。内建的玩家引用————SystemAddress，适合于此，你可以使用GetExternalID()来获取SystemAddress。
 * 何时放置该矿物。假设该矿物会在10s后自动解体，我们需要获得正确的时间以致于该矿物在不同客户端上不会以不同的时间解体，这非常重要。幸运的是，RakNet可以使用内建的[Timestamping](http://www.jenkinssoftware.com/raknet/manual/timestamping.html)处理此问题。
 
 > 使用structure还是bitstream
 
 无论如何，最后你发送的数据都将是字符流。有两种简单的方法将你的数据编码为字符流，一种是创建一个结构体并将其转换为(char*)，另一种是内建的[BitStream](http://www.jenkinssoftware.com/raknet/manual/bitstreams.html)类。  
-创建结构体的优势是非常便于修改数据结构并查看具体发送的数据，因为发送者和接收者共享同一定义该结构体的源文件，所以可以避免数据转换时出错，还没有数据错乱或使用错误类型的风险。创建结构体的劣势是必须经常修改并重新编译很多文件，失去bitstream类的自动压缩功能，并且RakNet不能自动按字节序交换结构体成员。  
 
-使用bitstream的优势是
+创建结构体的优势是非常便于修改数据结构并查看具体发送的数据，因为发送者和接收者共享同一定义该结构体的源文件，所以可以避免数据转换时出错，还没有数据错乱或使用错误类型的风险。创建结构体的劣势是必须经常修改并重新编译很多文件，失去bitstream类的自动压缩功能，并且RakNet不能自动按字节序交换(endian-swap)结构体成员。  
+
+使用bitstream的优势是无需修改外部文件就可以使用它，只需创建bitstream，然后按任何序列写入数据即可。你可以使用'compressed'版本的写和读方法来写入数据，它会使用更少的bit，并且bool只占用一个bit。你可以动态地写数据，在某些条件为True或False时写入某些值。BitStream将会自动按字节序交换(endian-swap)使用Serialize()、Write()和Read()写入的数据。使用bitstream的劣势是当下很容易出错，可能读取数据与写入数据的方式不一致————错误的次序、错误的数据类型或其他错误。  
+
+我们将会介绍创建包的两种方式。  
+
+## 使用结构体创建包
+
+正如之前提到的，RakNet协议规定了如何标识包的类型，数据的首字节为单字节枚举类型(enum)，其明确了数据类型，随后是需传输的数据。包含时标(time stamp)的包，首字节为ID_TIMESTAMP，随后的四个字节为实际时标值，之后才是包的标识符，最后为实际需传输的数据。  
+
+> 非Timestamping包
+
+```c++
+#pragma pack(push, 1)
+struct structName
+{
+unsigned char typeId; // Your type here
+// Your data here
+};
+#pragma pack(pop)
+```
+
+注意`#pragma pack(push,1)`和`#pragma pack(pop)`，其强制编译器(本文为VC++)将结构体按字节对齐(byte-aligned)打包(pack)。查看编译器文档以获取更多信息。
+
+> Timestamping包
+
+```c++
+#pragma pack(push, 1)
+struct structName
+{
+unsigned char useTimeStamp; // Assign ID_TIMESTAMP to this
+RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime() or some other method that returns a similar value
+unsigned char typeId; // Your type here
+// Your data here
+};
+#pragma pack(pop)
+```
+
+注意当发送结构体时，RakNet对于时标(timeStamp)采用网络字节序(network order)，在时标域最好使用BitStream::EndianSwapBytes()，之后接收数据读取时标时，使用`if (bitStream->DoEndianSwap()) bitStream->ReverseBytes(timeStamp, sizeof(timeStamp)`。如果使用BitStreams的话，这些不是必须的。  
+
+对于我们具有时限性的矿物，我们需要使用时标(timestamping)的形式，因此最后的结构体应该像下面这样:  
+```c++
+#pragma pack(push, 1)
+struct structName
+{
+unsigned char useTimeStamp; // Assign ID_TIMESTAMP to this
+RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime()
+unsigned char typeId; // You should put here an enum you defined after the last one defined in MessageIdentifiers.h, lets say ID_SET_TIMED_MINE
+float x,y,z; // Mine position
+NetworkID networkId; // NetworkID of the mine, used as a common method to refer to the mine on different computers
+SystemAddress systemAddress; // The SystenAddress of the player that owns the mine
+};
+#pragma pack(pop)
+```
+
+正如以上注释，我们必须为自己的包类型定义枚举，这样当数据流被接受时，我们才知道这个包代表什么。你应将枚举定义为从ID_USER_PACKET_ENUM开始，如下所示：  
+```c++
+// Define our custom packet ID's
+enum {
+ID_SET_TIMED_MINE = ID_USER_PACKET_ENUM,
+// More enums....
+};
+```
+
+**注意**  
