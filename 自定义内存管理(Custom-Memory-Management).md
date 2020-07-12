@@ -32,7 +32,7 @@ rakMalloc=MyMalloc;
 #define _USE_RAK_MEMORY_OVERRIDE 1
 ```
 
-作为选择，也可以编辑RakNetDefines.h _USE_RAK_MEMORY_OVERRIDE。
+作为选择，也可以编辑RakNetDefinesOverrides.h _USE_RAK_MEMORY_OVERRIDE。
 
 ## 参阅
 
