@@ -60,7 +60,7 @@ PostgreSQL 8.2或更新版本，安装在C:\Program Files\PostgreSQL\8.2，如�
 
 ### 快速开始：
 1. 将插件附加到RakPeerInterface实例并连接服务端
-2. 使用派生自LobbyClientInterfaceCB的实现调用SetCallbackInterface()。该系统的一般设计是所有调用都是异步的，因此每个调用都会返回结果(成功或失败)到你注册的回调函数。
+2. 使用派生的LobbyClientInterfaceCB实现调用SetCallbackInterface()。该系统的一般设计是所有调用都是异步的，因此每个调用都会返回结果(成功或失败)到你注册的回调函数。
 3. 如果还未拥有一个账户，调用RegisterAccount()在大厅创建一个用户账户。等待LobbyClientInterfaceCB::RegisterAccount_Result()查看是否成功，一个可能的失败是用户名已存在或者不被允许(不雅词汇)。
 4. 使用表明正在游戏的title信息调用SetTitleLoginId()(如果每个大厅都允许多个游戏，则可以稍后进行)，这本应该硬编码进应用程序，当title添加进服务端的时候返回(正如以上文档所述)。
 5. 使用刚刚创建的账户(或者之前保存的)调用Login()，等待LobbyClientInterfaceCB::Login_Result()查看是否成功。如果你有好友的话，他们应该在你上线的时候调用了LobbyClientInterfaceCB::FriendStatus_Notify()。
