@@ -14,6 +14,7 @@
 * [Startup()](https://github.com/BillEliot/RakNet/wiki/Startup()) - 启动RakPeerInterface和对线程休眠计时器的解释。
 * [连接(Connecting)](https://github.com/BillEliot/RakNet/wiki/%E8%BF%9E%E6%8E%A5(Connecting)) - 如何查找和连接到其它系统以及对问题的处理。
 * [创建包(Creating Packets)](https://github.com/BillEliot/RakNet/wiki/%E5%88%9B%E5%BB%BA%E5%8C%85(Creating-Packets)) - 如何使用结构体和bitstreams创建自定义包以及如何编码世界戳。
+* [发送包(Sending packets)](https://github.com/BillEliot/RakNet/wiki/%E5%8F%91%E9%80%81%E5%8C%85(Sending-packets))
 * [接收包(Recieving Packets)](https://github.com/BillEliot/RakNet/wiki/%E6%8E%A5%E6%94%B6%E5%8C%85(Recieving-Packets)) - 如何通过结构体或bitstream将原始数据转换回可读的包。
 * [SystemAddresses](https://github.com/BillEliot/RakNet/wiki/SystemAddresses) - 描述包中和作为一些函数参数的SystemAddress结构体的目的和使用。
 * [Bitstreams](https://github.com/BillEliot/RakNet/wiki/Bitstreams) - RakNet中bitstream类概述以及通过API使用。
