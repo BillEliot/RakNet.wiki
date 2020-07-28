@@ -9,7 +9,7 @@
 #include "RakNetTypes.h"
 ```
 
-`MessageIdentifiers.h`包含大量枚举类型，其表示RakNet发送的消息的原生消息标识，例如断开连接通知。因为开发者可能需要自定义消息标识，因此自定义枚举值应为MessageIdentifiers.h中的最大枚举值+1。`RakPeerInterface.h`是RakPeer类的接口。`RakNetTypes.h`中定义了RakNet中使用的结构体，包括`SystemAddress`————该系统的唯一标识和当你获取数据或需要给你发送数据时API返回的`Packet`。  
+`MessageIdentifiers.h`包含大量枚举类型，其表示RakNet发送的消息的原生消息标识，例如断开连接通知。因为开发者可能需要自定义消息标识，因此自定义枚举值应为MessageIdentifiers.h中的最大枚举值+1。`RakPeerInterface.h`是RakPeer类的接口。`RakNetTypes.h`中定义了RakNet中使用的结构体，包括`SystemAddress`——系统的唯一标识和当你获取数据或需要给你发送数据时API返回的`Packet`。  
 
 ## 实例(Instancing)
 
@@ -136,16 +136,16 @@ peer->Send((char*)message, strlen(message)+1, HIGH_PRIORITY, RELIABLE, 0, UNASSI
 * 第一个参数是你的数据且其类型必须是字节流(byte stream)，因为我们发送的数据类型是string，并且string是字节流，所以我们可以直接发送而不用转换。  
 * 第二个参数是发送数据的字节数。在这个例子中是string的长度加一位末尾空终止符(null terminator)。  
 * 第三个参数是包的优先级。其是这四个值其中之一：  
-+ IMMEDIATE_PRIORITY 给RakNet更新线程发送信号立即更新，假设带宽足够，数据会被立即发送。
-+ HIGH_PRIORITY 数据会放到缓冲区，到RakNet更新线程的下一更新周期(每10毫秒)时，数据会被发送。这三个优先级对带宽利用更有效率，因为多个数据会聚合到一个数据包，RakNet显然会这样做。对于每个较高的优先级，发送的数据是前者的两倍，因此，如果全部优先级的数据等待发送，8 IMMEDIATE_PRIORITY, 4 HIGH_PRIORITY, 2 MEDIUM_PRIORITY, 和 1 LOW_PRIORITY将会被发送。显然，如果只有LOW_PRIORITY的数据等待发送，这些数据将会尽可能快地全部发送。  
-+ MEDIUM_PRIORITY 见HIGH_PRIORITY
-+ LOW_PRIORITY 见HIGH_PRIORITY
+  + IMMEDIATE_PRIORITY 给RakNet更新线程发送信号立即更新，假设带宽足够，数据会被立即发送。
+  + HIGH_PRIORITY 数据会放到缓冲区，到RakNet更新线程的下一更新周期(每10毫秒)时，数据会被发送。这三个优先级对带宽利用更有效率，因为多个数据会聚合到一个数据包，RakNet显然会这样做。对于每个较高的优先级，发送的数据是前者的两倍，因此，如果全部优先级的数据等待发送，8 IMMEDIATE_PRIORITY, 4 HIGH_PRIORITY, 2 MEDIUM_PRIORITY, 和 1 LOW_PRIORITY将会被发送。显然，如果只有LOW_PRIORITY的数据等待发送，这些数据将会尽可能快地全部发送。  
+  + MEDIUM_PRIORITY 见HIGH_PRIORITY
+  + LOW_PRIORITY 见HIGH_PRIORITY
 * 第四个参数有五个主要的值。假设发送数据为1，2，3，4，5，6，这是你可能得到数据的顺序：(更多细节见PacketPriority.h)  
-+ UNRELIABLE - 5, 1, 6
-+ UNRELIABLE_SEQUENCED - 5 (6 was lost in transit, 1,2,3,4 arrived later than 5)
-+ RELIABLE - 5, 1, 4, 6, 2, 3
-+ RELIABLE_ORDERED - 1, 2, 3, 4, 5, 6
-+ RELIABLE_SEQUENCED - 5, 6 (1,2,3,4 arrived later than 5)
+  + UNRELIABLE - 5, 1, 6
+  + UNRELIABLE_SEQUENCED - 5 (6 was lost in transit, 1,2,3,4 arrived later than 5)
+  + RELIABLE - 5, 1, 4, 6, 2, 3
+  + RELIABLE_ORDERED - 1, 2, 3, 4, 5, 6
+  + RELIABLE_SEQUENCED - 5, 6 (1,2,3,4 arrived later than 5)
 * 第五个参数(例子中为0)是使用的顺序流(ordering stream)，它用于对与同一流上的其他包相关的包进行相对排序，现在它并不重要，但是你可以查看[Sending Packets](http://www.jenkinssoftware.com/raknet/manual/sendingpackets.html)获得更多信息。  
 * 第六个参数(例子中为UNASSIGNED_RAKNET_GUID)是要发送的远端系统，UNASSIGNED_RAKNET_GUID是保留值，其意义为“未指定”。这个参数的意义为：你想发送给谁或不想发送给谁，取决于最后一个参数的广播值。  
 * 第七个参数(例子中为true)是是否广播到所有连接的系统。这个参数和第六个参数协同作用，如果broadcast为true，第六个参数则表示不需要发送的目标；如果为false，则第六个参数则表示需要发送的目标。如果我们想广播给任何人，那么第六个参数指定UNASSIGNED_RAKNET_GUID即可。这只会在转发数据包时发挥作用，因为获取的数据包中的Packet::systemAddress会明确发送人，除了发送人，我们可以转发数据包给任何一个人，因为我们通常不想把相同的信息返回给刚刚发送给我们的人，这样才有意义。
