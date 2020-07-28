@@ -104,7 +104,7 @@ namespace RakNet
     }
 } // Namespace
 ```
-`systemAddress`明确包的来源，每一个连接的系统拥有一个独一无二的自动分配的SystemAddress。注意在连接的整个生命周期中，SystemAddress为常量。某些本机网络消息使用SystemAddress成员，例如`ID_REMOTE_DISCONNECTION_NOTIFICATION`表明另一个客户端与本客户端断开连接，systemAddress用来明确客户端。`UNASSIGNED_SYSTEM_ADDRESS`是“未知”的保留值。你不应该使用systemAddress作为一台远程计算机的唯一标志符，这是因为同一计算机对不同连接有不同的systemAddress。使用`RakNetGUID`作为RakPeerInterface具体实例的唯一标志符。  
+`systemAddress`明确包的来源，每一个连接的系统拥有一个独一无二的自动分配的SystemAddress。注意在连接的整个生命周期中，SystemAddress为常量。某些本机网络消息使用SystemAddress成员，例如`ID_REMOTE_DISCONNECTION_NOTIFICATION`表明另一个客户端与本客户端断开连接，systemAddress用来明确客户端。`UNASSIGNED_SYSTEM_ADDRESS`是“未指定”的保留值。你不应该使用systemAddress作为一台远程计算机的唯一标志符，这是因为同一计算机对不同连接有不同的systemAddress。使用`RakNetGUID`作为RakPeerInterface具体实例的唯一标志符。  
 `bitSize `表明该结构体数据域有多少bits。  
 现在你获得一个数据包后，需要查明其意义。通常数据的第一个字节是一个明确类型的枚举(查看[creating packets](http://www.jenkinssoftware.com/raknet/manual/creatingpackets.htm l)获取更多)，这并不总是你以后会遇到的情况，因为有一些包会包含时间戳，为使问题简单化，当一个包含有时间戳的时候，有一个函数可以获得其标志符。  
 ```c++
@@ -146,7 +146,7 @@ peer->Send((char*)message, strlen(message)+1, HIGH_PRIORITY, RELIABLE, 0, UNASSI
   + RELIABLE - 5, 1, 4, 6, 2, 3
   + RELIABLE_ORDERED - 1, 2, 3, 4, 5, 6
   + RELIABLE_SEQUENCED - 5, 6 (1,2,3,4 arrived later than 5)
-* 第五个参数(例子中为0)是使用的顺序流(ordering stream)，它用于对与同一流上的其他包相关的包进行相对排序，现在它并不重要，但是你可以查看[Sending Packets](http://www.jenkinssoftware.com/raknet/manual/sendingpackets.html)获得更多信息。  
+* 第五个参数(例子中为0)是使用的次序流(ordering stream)，它用于对与同一流上的其他包相关的包进行相对排序，现在它并不重要，但是你可以查看[Sending Packets](http://www.jenkinssoftware.com/raknet/manual/sendingpackets.html)获得更多信息。  
 * 第六个参数(例子中为UNASSIGNED_RAKNET_GUID)是要发送的远端系统，UNASSIGNED_RAKNET_GUID是保留值，其意义为“未指定”。这个参数的意义为：你想发送给谁或不想发送给谁，取决于最后一个参数的广播值。  
 * 第七个参数(例子中为true)是是否广播到所有连接的系统。这个参数和第六个参数协同作用，如果broadcast为true，第六个参数则表示不需要发送的目标；如果为false，则第六个参数则表示需要发送的目标。如果我们想广播给任何人，那么第六个参数指定UNASSIGNED_RAKNET_GUID即可。这只会在转发数据包时发挥作用，因为获取的数据包中的Packet::systemAddress会明确发送人，除了发送人，我们可以转发数据包给任何一个人，因为我们通常不想把相同的信息返回给刚刚发送给我们的人，这样才有意义。
 
