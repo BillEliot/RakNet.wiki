@@ -54,3 +54,19 @@
 
 ## 步骤4：调用*RakPeerInterface.h*中的Send()函数
 
+Send()函数不会修改你的数据而是做一个拷贝，因此从程序员视角来说，到这步就基本完成了。  
+
+> 次序流(ordering streams)
+
+有32个次序流可用于次序包(ordered packet)，32个次序流可用于序列包(sequenced packet)。你可以把流理解为一个相关的次序流，在该流中，所有相同次序类型的包都彼此相对有次序。说明该问题的最简单方式就是举例子，假设给所有聊天消息，所有玩家移动数据包，所有玩家射击数据包排序，并且序列化所有剩余弹药数据包。希望聊天消息按序送达，但是不想因为还未收到较早发送的玩家移动数据包而延误某条聊天消息。玩家移动数据包与聊天消息没有相关性，因此无需在意他们以何次序送达，所有可以对其使用不同的次序流，也许聊天消息使用0，玩家移动数据包使用1。然而，玩家射击数据包必须与玩家移动数据包有相关次序，因为不希望玩家从错误的位置射击，因此应将玩家射击数据包与玩家移动数据包设为同一次序流(stream 1)，这样，如果移动数据包晚于射击数据包到达，而实际上早于射击数据包发送，射击数据包将不会传递给你直到移动数据包到达。  
+
+序列化包会丢弃旧包，因此如果假设收到包2，之后是包1，再然后是包3，最终结果将是收到包2，包1将会被丢弃，收到包3。这对弹药数据很有用，因为弹药量只会减少，如果收到一个会增加弹药量的旧包，这就是错误的。由于序列包与次序包位于不同的流集上，因此可以使用所需的任何流编号，例如0，只是要注意这与聊天消息无关，因为聊天消息使用次序流集而不是序列流集。  
+
+既不是次序包也不是序列包的包，也就是UNRELIABLE和RELIABLE，其与序位无关，对于这些类型的包，Send()函数会忽略其序位参数。  
+
+> 参阅(See Also)
+
+* [Index](http://www.jenkinssoftware.com/raknet/manual/index.html)
+* [Receiving Packets](http://www.jenkinssoftware.com/raknet/manual/receivingpackets.html)
+* [Creating Packets](http://www.jenkinssoftware.com/raknet/manual/creatingpackets.html)
+* [Timestamping your packets](http://www.jenkinssoftware.com/raknet/manual/timestamping.html)
