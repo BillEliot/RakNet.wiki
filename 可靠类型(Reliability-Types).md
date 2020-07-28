@@ -50,7 +50,7 @@ enum PacketReliability
 **劣势** - 重发送(Retransmission)和“接收确认(acknowledgment)”需要相当的带宽消耗；如果网络繁忙的话，包可能会传输的很慢；无序包。  
 
 *Reliable ordered*  
-可靠规则包是由一个可靠层(reliablilty layer)监视的UDP包，其确保可传输到目的地并且在目的地是规则有序的。  
+可靠次序包是由一个可靠层(reliablilty layer)监视的UDP包，其确保可传输到目的地并且在目的地是规则有序的。  
 **优势** - 接收方一定可接收到包并且保持发送时的次序；这是到目前为止最简单的编程方式，因为不必担心由于乱序或者丢包引起的奇怪bug。  
 **劣势** - 重发送(Retransmission)和“接收确认(acknowledgment)”需要相当的带宽消耗；如果网络繁忙的话，包可能会传输的很慢；一个延迟包可以造成之后到达的多个包的延迟，导致相当的滞后高峰(lag spike)，然而，其可以通过灵活使用顺序流(ordering streams)而缓和。  
 
