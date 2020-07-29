@@ -30,8 +30,8 @@
 #pragma pack(push, 1)
 struct structName
 {
-unsigned char typeId; // Your type here
-// Your data here
+    unsigned char typeId; // Your type here
+    // Your data here
 };
 #pragma pack(pop)
 ```
@@ -44,10 +44,10 @@ unsigned char typeId; // Your type here
 #pragma pack(push, 1)
 struct structName
 {
-unsigned char useTimeStamp; // Assign ID_TIMESTAMP to this
-RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime() or some other method that returns a similar value
-unsigned char typeId; // Your type here
-// Your data here
+    unsigned char useTimeStamp; // Assign ID_TIMESTAMP to this
+    RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime() or some other method that returns a similar value
+    unsigned char typeId; // Your type here
+    // Your data here
 };
 #pragma pack(pop)
 ```
@@ -59,12 +59,13 @@ unsigned char typeId; // Your type here
 #pragma pack(push, 1)
 struct structName
 {
-unsigned char useTimeStamp; // Assign ID_TIMESTAMP to this
-RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime()
-unsigned char typeId; // You should put here an enum you defined after the last one defined in MessageIdentifiers.h, lets say ID_SET_TIMED_MINE
-float x,y,z; // Mine position
-NetworkID networkId; // NetworkID of the mine, used as a common method to refer to the mine on different computers
-SystemAddress systemAddress; // The SystenAddress of the player that owns the mine
+    unsigned char useTimeStamp; // Assign ID_TIMESTAMP to this
+    RakNet::Time timeStamp; // Put the system time in here returned by RakNet::GetTime()
+    unsigned char typeId; // You should put here an enum you defined after the last one defined in MessageIdentifiers.h, lets say. 
+    ID_SET_TIMED_MINE
+    float x,y,z; // Mine position
+    NetworkID networkId; // NetworkID of the mine, used as a common method to refer to the mine on different computers
+    SystemAddress systemAddress; // The SystenAddress of the player that owns the mine
 };
 #pragma pack(pop)
 ```
@@ -73,8 +74,8 @@ SystemAddress systemAddress; // The SystenAddress of the player that owns the mi
 ```c++
 // Define our custom packet ID's
 enum {
-ID_SET_TIMED_MINE = ID_USER_PACKET_ENUM,
-// More enums....
+    ID_SET_TIMED_MINE = ID_USER_PACKET_ENUM,
+    // More enums....
 };
 ```
 
@@ -88,21 +89,21 @@ ID_SET_TIMED_MINE = ID_USER_PACKET_ENUM,
 #pragma pack(push, 1)
 struct A
 {
-unsigned char typeId; // ID_A
+    unsigned char typeId; // ID_A
 };
 struct B
 {
-unsigned char typeId; // ID_A
+    unsigned char typeId; // ID_A
 };
 struct C // Struct C is of type ID_A
 {
-A a;
-B b;
+    A a;
+    B b;
 }
 struct D // Struct D is of type ID_B
 {
-B b;
-A a;
+    B b;
+    A a;
 }
 #pragma pack(pop)
 ```
@@ -147,14 +148,14 @@ myBitStream.Write(typeId);
 // If the mine is at 0,0,0, use 1 bit to represent this
 if (mine->GetPosition().x==0.0f && mine->GetPosition().y==0.0f && mine->GetPosition().z==0.0f)
 {
-myBitStream.Write(true);
+    myBitStream.Write(true);
 }
 else
 {
-myBitStream.Write(false);
-myBitStream.Write(mine->GetPosition().x);
-myBitStream.Write(mine->GetPosition().y);
-myBitStream.Write(mine->GetPosition().z);
+    myBitStream.Write(false);
+    myBitStream.Write(mine->GetPosition().x);
+    myBitStream.Write(mine->GetPosition().y);
+    myBitStream.Write(mine->GetPosition().z);
 }
 myBitStream.Write(mine->GetNetworkID()); // In the struct this is NetworkID networkId
 myBitStream.Write(mine->GetOwner()); // In the struct this is SystemAddress systemAddress
@@ -183,8 +184,8 @@ bitStream->Write(ID_SET_TIMED_MINE);
 ```c++
 void WriteStringToBitStream(char *myString, BitStream *output)
 {
-output->Write((unsigned short) strlen(myString));
-output->Write(myString, strlen(myString);
+    output->Write((unsigned short) strlen(myString));
+    output->Write(myString, strlen(myString);
 }
 ```
 
@@ -192,7 +193,7 @@ output->Write(myString, strlen(myString);
 ```c++
 void WriteStringToBitStream(char *myString, BitStream *output)
 {
-stringCompressor->EncodeString(myString, 256, output);
+    stringCompressor->EncodeString(myString, 256, output);
 }
 ```
 
@@ -200,7 +201,7 @@ stringCompressor->EncodeString(myString, 256, output);
 ```c++
 void WriteBitStreamToString(char *myString, BitStream *input)
 {
-stringCompressor->DecodeString(myString, 256, input);
+    stringCompressor->DecodeString(myString, 256, input);
 }
 ```
 
