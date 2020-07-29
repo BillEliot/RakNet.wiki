@@ -28,3 +28,7 @@ Serialize()在构造函数(Construction)后调用，因此，所有对象都将�
 
 如果一个对象引用了另一个对象(例如，一把枪有一个指向其拥有者的指针)，那么依赖对象就需要首先被创建，对于一把有一个指向其拥有者指针的枪，其拥有者将会被首先创建，这把枪将会序列化其拥有者的NetworkID，并在它的DeserializeConstruction()调用中查找其拥有者。这可以通过按照该次序使用ReplicaManager3::Reference()注册对象实现。  
 
+有时会出现一个不能通过重新排序解决的依赖链，例如，一个玩家有一个背包列表，背包中的每个物品都有一个指向其拥有者的指针，这时或者可能出现循环链(circular chain)，在该链中，A依赖B，B依赖C，C依赖A，或者可能无法对对象重新排序。对于这些情况，可以在Replica3::PostDeserializeConstruction()回掉中解决依赖问题，在给定的更新tick中，PostDeserializeConstruction()在所有对象的DeserializeConstruction()完成后调用，因此所有将要被创建的对象都要通过它创建。  
+
+### 静态对象(Static Objects)
+
