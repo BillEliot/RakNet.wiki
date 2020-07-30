@@ -32,3 +32,19 @@ Serialize()在构造函数(Construction)后调用，因此，所有对象都将�
 
 ### 静态对象(Static Objects)
 
+有时某个对象已经存在游戏世界中了并且所有系统都已知晓，例如，关卡加载的一扇门。这种情况下，通常不希望服务器传递对象创建消息，因为这会导致出现两扇相同的门。然而还是想引用和序列化该对象，例如开门和关门，或者门的剩余生命值。  
+1. 将对象继承自Replica3。
+2. 对对象调用replicaManager3->Reference()之前，调用replica3Object->SetNetworkIDManager(replicaManager3->GetNetworkIDManager())。
+3. 对对象调用replicaManager3->Reference()之前，调用replica3Object->SetNetworkID(unique64BitIDLoadedWithLevel)。
+4. 自host/server的QueryConstruction()返回RM3CS_ALREADY_EXISTS_REMOTELY，否则返回RM3CS_ALREADY_EXISTS_REMOTELY_DO_NOT_CONSTRUCT。作为选择，使用QueryConstruction_PeerToPeer()的R3P2PM_STATIC_OBJECT_CURRENTLY_AUTHORITATIVE或R3P2PM_STATIC_OBJECT_NOT_CURRENTLY_AUTHORITATIVE。  
+5. WriteAllocationID(), SerializeConstruction(), DeserializeConstruction()不能用于静态对象，且可有空实现。
+6. 如果对象不会通过网络销毁，执行QueryActionOnPopConnection()返回RM3AOPC_DO_NOTHING。SerializeDestruction(), DeserializeDestruction(), DeallocReplica()可有空实现。
+7. 从QueryRemoteConstruction()返回您想要的任何内容，因为它不会被调用。
+8. 使用QuerySerialization()从序列化对象的系统中返回RM3QSR_CALL_SERIALIZE，典型的是P2P主机或服务器。如果一个系统目前不是，但是以后可以成为一台主机，例如使用主机迁移(host migration)的P2P，返回RM3QSR_DO_NOT_CALL_SERIALIZE，否则返回RM3QSR_NEVER_CALL_SERIALIZE。作为选择，使用QuerySerialization_PeerToPeer()的R3P2PM_STATIC_OBJECT_CURRENTLY_AUTHORITATIVE或R3P2PM_STATIC_OBJECT_NOT_CURRENTLY_AUTHORITATIVE。
+9. 将一次性的初始化数据写入SerializeConstructionExisting()中的BitStream，在DeserializeConstructionExisting()中读取。仅当QueryConstruction()返回RM3CS_ALREADY_EXISTS_REMOTELY时才调用该函数。
+10. 在Serialize()中写入每tick的序列化数据，在Deserialize()中读取。
+
+RM3CS_ALREADY_EXISTS_REMOTELY使ReplicaManager3考虑了存在于其他系统上的门，因此当Serialize()调用时，更新将仍会发送到其他系统，但是会跳过SerializeConstruction()调用和对象创建。  
+
+## 结合FullyConnectedMesh2
+
